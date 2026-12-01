@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - At the minimum, the value arc no longer leaves a dot of its round cap on the track, and a
   `wire:model` that starts out `null` shows the minimum instead of throwing.
 
+### Changed
+- **Charts work with ApexCharts 8.** The demo and the starter kit now ship `apexcharts@^8.10`
+  (was 5.x), so a plain `npm install -D apexcharts` (which now installs 8.x) is supported.
+  Every chart type BlatUI uses (line, area, bar, pie, donut, radar, radialBar) is still in
+  the default ApexCharts bundle, so no extra imports are needed.
+- The starter kit tracks Laravel 13.44, Vite 8.4, Tailwind CSS 4.3.5 and Alpine 3.17.5.
+
 ## [1.39.2] - 2026-11-15
 
 ### Fixed
