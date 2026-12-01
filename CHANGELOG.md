@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.39.3] - 2026-12-01
+
 ### Fixed
 - **The knob's arc was drawn a quarter turn off.** The 90° gap sat on the left instead of at the
   bottom, so the value arc never ended where the notch pointed (at 100 the arc stopped around 7
@@ -1751,7 +1753,8 @@ WCAG AA color contrast.
   and the Alpine + chart + calendar engine (JS).
 - Laravel auto-discovery of the service provider.
 
-[Unreleased]: https://github.com/anousss007/blatui/compare/v1.39.2...HEAD
+[Unreleased]: https://github.com/anousss007/blatui/compare/v1.39.3...HEAD
+[1.39.3]: https://github.com/anousss007/blatui/compare/v1.39.2...v1.39.3
 [1.39.2]: https://github.com/anousss007/blatui/compare/v1.39.1...v1.39.2
 [1.39.1]: https://github.com/anousss007/blatui/compare/v1.39.0...v1.39.1
 [1.39.0]: https://github.com/anousss007/blatui/compare/v1.38.0...v1.39.0
