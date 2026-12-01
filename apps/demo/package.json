@@ -28,6 +28,6 @@
         "apexcharts": "^5.16.0"
     },
     "blatui": {
-        "playwright": "1.62.1"
+        "playwright": "1.65.1"
     }
 }
