@@ -124,7 +124,18 @@ export async function newPage(browser, { width = 1280, height = 900 } = {}) {
         record(m.text());
     });
     page.on('pageerror', (e) => record(`uncaught: ${e.message}`));
-    page.on('requestfailed', (r) => isOurs(r.url()) && record(`request failed: ${r.url()} (${r.failure()?.errorText})`));
+    page.on('requestfailed', (r) => {
+        if (!isOurs(r.url())) return;
+        const reason = r.failure()?.errorText || '';
+        // A webfont the browser itself gave up on. Chromium fetches a face lazily, when text
+        // first needs it, and cancels the download (ERR_ABORTED) when the run moves to the next
+        // page; each self-hosted weight is also declared twice (woff2 and woff), and the face it
+        // does not keep is dropped the same way. Neither is the server failing: a missing or
+        // broken font still answers 404/500, which reaches the console and fails the run.
+        // Chromium 159 (Playwright 1.65) made this race common on CI runners.
+        if (reason === 'net::ERR_ABORTED' && r.resourceType() === 'font') return;
+        record(`request failed: ${r.url()} (${reason})`);
+    });
 
     return page;
 }
