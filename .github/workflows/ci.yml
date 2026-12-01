@@ -18,7 +18,7 @@ jobs:
       matrix:
         php: ["8.2", "8.3", "8.4"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -35,8 +35,8 @@ jobs:
     name: JS engine tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       # Zero-dependency: the tests strip the engine's Alpine/floating-ui imports and drive the
@@ -49,7 +49,7 @@ jobs:
     name: Pint (code style)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
@@ -66,12 +66,12 @@ jobs:
       run:
         working-directory: apps/demo
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Install dependencies
@@ -87,7 +87,7 @@ jobs:
     name: stubs/ is in sync with apps/demo
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
@@ -113,7 +113,7 @@ jobs:
     name: apps/starter is in sync with apps/demo
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Regenerate the starter from the authored source
         run: bash scripts/build-starter.sh
       - name: Fail if the starter's generated files are stale
@@ -140,13 +140,13 @@ jobs:
       run:
         working-directory: apps/starter
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
           extensions: mbstring, dom, fileinfo
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - name: Install PHP dependencies
@@ -170,13 +170,13 @@ jobs:
     name: Morph acceptance (Livewire)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
           extensions: mbstring, dom, fileinfo
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Install PHP dependencies
@@ -196,7 +196,7 @@ jobs:
         working-directory: apps/livewire
         run: npm run build
       - name: Cache the Chromium download
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('apps/demo/package-lock.json') }}
@@ -245,7 +245,7 @@ jobs:
       run:
         working-directory: apps/demo
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           # 8.4 and `composer install`: this job runs the demo the way it is actually
@@ -253,7 +253,7 @@ jobs:
           php-version: "8.4"
           extensions: mbstring, dom, fileinfo
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Install PHP dependencies
@@ -273,7 +273,7 @@ jobs:
       # Playwright is not a devDependency (its postinstall would drag a ~115 MB browser
       # download into every `npm install` in the demo), so it is installed only here.
       - name: Cache the Chromium download
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('apps/demo/package-lock.json') }}
@@ -314,7 +314,7 @@ jobs:
         run: tail -n 60 storage/logs/laravel.log || true
       - name: Upload failure screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-acceptance-shots-${{ strategy.job-index }}
           path: apps/demo/tests/browser/shots/
