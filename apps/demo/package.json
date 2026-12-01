@@ -12,7 +12,7 @@
     "devDependencies": {
         "@floating-ui/dom": "^1.8.0",
         "@tailwindcss/vite": "^4.3.5",
-        "concurrently": "^9.2.5",
+        "concurrently": "^10.0.7",
         "laravel-vite-plugin": "^3.2.1",
         "prettier": "^3.10.1",
         "prettier-plugin-blade": "^3.3.3",
@@ -25,7 +25,7 @@
         "@alpinejs/collapse": "^3.17.5",
         "@alpinejs/focus": "^3.17.5",
         "alpinejs": "^3.17.5",
-        "apexcharts": "^5.16.0"
+        "apexcharts": "^8.10.0"
     },
     "blatui": {
         "playwright": "1.65.1"
