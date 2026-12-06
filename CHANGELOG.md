@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A select given options keyed by integers chose their labels instead of their keys.** The
+  `options` shorthand took every integer key for a plain list, so `:options="[7 => 'Photos']"`, as
+  database IDs give, bound `Photos` to the `wire:model` instead of `7`. Only a real list (keys 0,
+  1, 2…) now uses each entry as its own value; any other array keeps its keys as values.
+
 ## [1.39.3] - 2026-12-01
 
 ### Fixed
