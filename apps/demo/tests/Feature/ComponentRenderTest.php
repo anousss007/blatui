@@ -88,6 +88,37 @@ class ComponentRenderTest extends TestCase
         $this->assertStringNotContainsString('x-cloak', $html);
     }
 
+    public function test_tabs_leave_only_the_selected_panel_uncloaked(): void
+    {
+        $html = $this->render(<<<'BLADE'
+            <x-ui.tabs value="b">
+                <x-ui.tabs-content value="a">PANEL-A</x-ui.tabs-content>
+                <x-ui.tabs-content value="b">PANEL-B
+                    <x-ui.tabs value="a">
+                        <x-ui.tabs-content value="a">INNER-A</x-ui.tabs-content>
+                        <x-ui.tabs-content value="b">INNER-B</x-ui.tabs-content>
+                    </x-ui.tabs>
+                </x-ui.tabs-content>
+                <x-ui.tabs-content value="c" :x-cloak="false">PANEL-C</x-ui.tabs-content>
+            </x-ui.tabs>
+            BLADE);
+
+        $panels = [];
+        preg_match_all('/<div\s+data-slot="tabs-content"([^>]*)>\s*(\S+)/', $html, $m, PREG_SET_ORDER);
+        foreach ($m as [, $attrs, $text]) {
+            $panels[$text] = (bool) preg_match('/\sx-cloak[\s=>]|\sx-cloak$/', $attrs);
+        }
+
+        $this->assertSame([
+            'PANEL-A' => true,
+            'PANEL-B' => false, // selected by the outer tabs
+            'INNER-A' => false, // selected by the nested tabs, whatever the outer value
+            'INNER-B' => true,
+            'PANEL-C' => false, // opted out
+        ], $panels);
+        $this->assertStringNotContainsString('data-blat-tab-cloak', $html);
+    }
+
     public function test_select_options_keep_integer_keys_as_values(): void
     {
         // Keyed by IDs, as an Eloquent pluck() gives: the keys are the values.
