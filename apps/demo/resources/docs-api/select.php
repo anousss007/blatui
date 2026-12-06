@@ -7,7 +7,7 @@ return [
         [
             'name' => 'options',
             'type' => '[value => label]',
-            'description' => 'Shorthand that auto-composes the trigger, content and items (or native <option>s). Associative keys are values; a plain list uses the value as its own label. Omit it to build the listbox with the compositional slot API instead.',
+            'description' => 'Shorthand that auto-composes the trigger, content and items (or native <option>s). Keys are values, integer ones included (like database IDs); a plain list (keys 0, 1, 2…) uses each entry as its own value. Omit it to build the listbox with the compositional slot API instead.',
         ],
         [
             'name' => 'value',

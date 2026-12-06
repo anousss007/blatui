@@ -8,7 +8,8 @@
       multiple false (default) -> single pick. true -> pick many; selected render as
               removable chips in the trigger and the list stays open. Submits as `name[]`.
       options [value => label] shorthand — auto-composes trigger/content/items (or <option>s
-              when native). Omit it to use the compositional API via the slot.
+              when native). A plain list uses each entry as its own value; integer keys
+              (like IDs) stay values. Omit it to use the compositional API via the slot.
       placeholder  trigger text when nothing is selected (pass a translated string; '' by default
                    so no English ever leaks).
 --}}
@@ -26,15 +27,13 @@
 
 @php
     $hasOptions = is_array($options) && count($options) > 0;
-    // Normalise to [value => label]: associative keys are values; a plain list uses value === label.
+    // Normalise to [value => label]: a plain list (keys 0, 1, 2…) uses value === label; any other
+    // array keeps its keys as values, integer ones included, like database IDs ([7 => 'Photos']).
     $normalized = [];
     if ($hasOptions) {
+        $isList = array_is_list($options);
         foreach ($options as $k => $v) {
-            if (is_int($k)) {
-                $normalized[(string) $v] = (string) $v;
-            } else {
-                $normalized[(string) $k] = (string) $v;
-            }
+            $normalized[(string) ($isList ? $v : $k)] = (string) $v;
         }
     }
 
