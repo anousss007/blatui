@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<x-ui.tabs-content>`, and `[x-cloak]` is `!important`, so nothing could override it. It now
   goes through the attribute bag: the panel stays cloaked by default, and
   `<x-ui.tabs-content value="account" :x-cloak="false">` drops it.
+- **A select given options keyed by integers chose their labels instead of their keys.** The
+  `options` shorthand took every integer key for a plain list, so `:options="[7 => 'Photos']"`, as
+  database IDs give, bound `Photos` to the `wire:model` instead of `7`. Only a real list (keys 0,
+  1, 2…) now uses each entry as its own value; any other array keeps its keys as values.
 
 ## [1.39.3] - 2026-12-01
 

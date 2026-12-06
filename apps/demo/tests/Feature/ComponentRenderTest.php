@@ -88,6 +88,23 @@ class ComponentRenderTest extends TestCase
         $this->assertStringNotContainsString('x-cloak', $html);
     }
 
+    public function test_select_options_keep_integer_keys_as_values(): void
+    {
+        // Keyed by IDs, as an Eloquent pluck() gives: the keys are the values.
+        $html = $this->render('<x-ui.select :options="[7 => \'Photos\', 12 => \'Beach\']" />');
+        $this->assertStringContainsString('data-value="7"', $html);
+        $this->assertStringContainsString('data-value="12"', $html);
+        $this->assertStringNotContainsString('data-value="Photos"', $html);
+
+        $native = $this->render('<x-ui.select native :options="[7 => \'Photos\']" />');
+        $this->assertMatchesRegularExpression('/<option[^>]*value="7"[^>]*>\s*Photos/', $native);
+
+        // A plain list still uses each entry as its own value.
+        $list = $this->render('<x-ui.select :options="[\'Small\', \'Large\']" />');
+        $this->assertStringContainsString('data-value="Small"', $list);
+        $this->assertStringNotContainsString('data-value="0"', $list);
+    }
+
     public function test_checkbox_native_renders_input(): void
     {
         $html = $this->render('<x-ui.checkbox native name="c" />');
