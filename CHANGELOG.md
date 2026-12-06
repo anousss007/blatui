@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A page could not show a tabs panel before Alpine starts.** `x-cloak` was hard-coded on
+  `<x-ui.tabs-content>`, and `[x-cloak]` is `!important`, so nothing could override it. It now
+  goes through the attribute bag: the panel stays cloaked by default, and
+  `<x-ui.tabs-content value="account" :x-cloak="false">` drops it.
+
 ## [1.39.3] - 2026-12-01
 
 ### Fixed

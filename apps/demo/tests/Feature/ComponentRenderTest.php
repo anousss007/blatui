@@ -77,6 +77,17 @@ class ComponentRenderTest extends TestCase
         $this->assertStringContainsString('blat-select', $html);
     }
 
+    public function test_tabs_content_is_cloaked_unless_the_page_opts_out(): void
+    {
+        $html = $this->render('<x-ui.tabs-content value="a">A</x-ui.tabs-content>');
+        $this->assertMatchesRegularExpression('/data-slot="tabs-content"[^>]*\sx-cloak[\s=>]/', $html);
+
+        // The page can drop it, e.g. to show the selected panel before Alpine starts.
+        $html = $this->render('<x-ui.tabs-content value="a" :x-cloak="false">A</x-ui.tabs-content>');
+        $this->assertStringContainsString('data-slot="tabs-content"', $html);
+        $this->assertStringNotContainsString('x-cloak', $html);
+    }
+
     public function test_checkbox_native_renders_input(): void
     {
         $html = $this->render('<x-ui.checkbox native name="c" />');
