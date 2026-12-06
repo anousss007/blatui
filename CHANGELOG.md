@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.39.4] - 2026-12-06
+
 ### Fixed
 - **The selected tab's panel stayed hidden until Alpine started.** Every `<x-ui.tabs-content>`
   carried `x-cloak`, so the panel matching the tabs `value` only appeared once Alpine booted (a
@@ -1764,7 +1766,8 @@ WCAG AA color contrast.
   and the Alpine + chart + calendar engine (JS).
 - Laravel auto-discovery of the service provider.
 
-[Unreleased]: https://github.com/anousss007/blatui/compare/v1.39.3...HEAD
+[Unreleased]: https://github.com/anousss007/blatui/compare/v1.39.4...HEAD
+[1.39.4]: https://github.com/anousss007/blatui/compare/v1.39.3...v1.39.4
 [1.39.3]: https://github.com/anousss007/blatui/compare/v1.39.2...v1.39.3
 [1.39.2]: https://github.com/anousss007/blatui/compare/v1.39.1...v1.39.2
 [1.39.1]: https://github.com/anousss007/blatui/compare/v1.39.0...v1.39.1
