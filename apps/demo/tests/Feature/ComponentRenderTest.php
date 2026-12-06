@@ -77,6 +77,48 @@ class ComponentRenderTest extends TestCase
         $this->assertStringContainsString('blat-select', $html);
     }
 
+    public function test_tabs_content_is_cloaked_unless_the_page_opts_out(): void
+    {
+        $html = $this->render('<x-ui.tabs-content value="a">A</x-ui.tabs-content>');
+        $this->assertMatchesRegularExpression('/data-slot="tabs-content"[^>]*\sx-cloak[\s=>]/', $html);
+
+        // The page can drop it, e.g. to show the selected panel before Alpine starts.
+        $html = $this->render('<x-ui.tabs-content value="a" :x-cloak="false">A</x-ui.tabs-content>');
+        $this->assertStringContainsString('data-slot="tabs-content"', $html);
+        $this->assertStringNotContainsString('x-cloak', $html);
+    }
+
+    public function test_tabs_leave_only_the_selected_panel_uncloaked(): void
+    {
+        $html = $this->render(<<<'BLADE'
+            <x-ui.tabs value="b">
+                <x-ui.tabs-content value="a">PANEL-A</x-ui.tabs-content>
+                <x-ui.tabs-content value="b">PANEL-B
+                    <x-ui.tabs value="a">
+                        <x-ui.tabs-content value="a">INNER-A</x-ui.tabs-content>
+                        <x-ui.tabs-content value="b">INNER-B</x-ui.tabs-content>
+                    </x-ui.tabs>
+                </x-ui.tabs-content>
+                <x-ui.tabs-content value="c" :x-cloak="false">PANEL-C</x-ui.tabs-content>
+            </x-ui.tabs>
+            BLADE);
+
+        $panels = [];
+        preg_match_all('/<div\s+data-slot="tabs-content"([^>]*)>\s*(\S+)/', $html, $m, PREG_SET_ORDER);
+        foreach ($m as [, $attrs, $text]) {
+            $panels[$text] = (bool) preg_match('/\sx-cloak[\s=>]|\sx-cloak$/', $attrs);
+        }
+
+        $this->assertSame([
+            'PANEL-A' => true,
+            'PANEL-B' => false, // selected by the outer tabs
+            'INNER-A' => false, // selected by the nested tabs, whatever the outer value
+            'INNER-B' => true,
+            'PANEL-C' => false, // opted out
+        ], $panels);
+        $this->assertStringNotContainsString('data-blat-tab-cloak', $html);
+    }
+
     public function test_select_options_keep_integer_keys_as_values(): void
     {
         // Keyed by IDs, as an Eloquent pluck() gives: the keys are the values.

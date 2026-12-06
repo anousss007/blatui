@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **The selected tab's panel stayed hidden until Alpine started.** Every `<x-ui.tabs-content>`
+  carried `x-cloak`, so the panel matching the tabs `value` only appeared once Alpine booted (a
+  blank area, then a layout shift). `<x-ui.tabs>` now renders that panel without `x-cloak`; the
+  others stay cloaked, nested tabs included. A page can also leave any panel uncloaked with
+  `<x-ui.tabs-content value="account" :x-cloak="false">` (#71).
 - **A select given options keyed by integers chose their labels instead of their keys.** The
   `options` shorthand took every integer key for a plain list, so `:options="[7 => 'Photos']"`, as
   database IDs give, bound `Photos` to the `wire:model` instead of `7`. Only a real list (keys 0,

@@ -7,7 +7,7 @@ return [
         [
             'name' => 'value',
             'type' => 'string',
-            'description' => 'The value of the tab selected on load. Must match the value of one <x-ui.tabs-trigger> / <x-ui.tabs-content> pair.',
+            'description' => 'The value of the tab selected on load. Must match the value of one <x-ui.tabs-trigger> / <x-ui.tabs-content> pair. That panel is rendered visible, so it paints before Alpine starts; the others stay x-cloak-ed until then (pass :x-cloak="false" on a <x-ui.tabs-content> to show it too).',
         ],
         [
             'name' => 'orientation',
