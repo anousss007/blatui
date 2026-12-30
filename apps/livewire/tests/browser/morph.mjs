@@ -402,6 +402,50 @@ export async function run({ browser, reporter }) {
         await page.waitForTimeout(200);
     };
 
+    // Issue #72: controls sharing an array property. Reloads at the end, so the flush() counts
+    // of the checks below still start from zero.
+    const states = (testid) => page.$$eval(`[data-testid=${testid}] [aria-checked]`, (els) => els.map((e) => e.getAttribute('aria-checked')).join(','));
+    const press = async (testid, n) => {
+        await page.locator(`[data-testid=${testid}] [aria-checked]`).nth(n).click();
+        await page.waitForTimeout(120);
+    };
+
+    await reporter.check('checkboxes on an empty array, or on null, start unticked', async () =>
+        expect.equal(await states('terms'), 'false,false,false', 'aria-checked on an empty array') ||
+        expect.equal(await states('maybe'), 'false', 'aria-checked on a null property'));
+
+    await press('terms', 0);
+    await press('terms', 1);
+    await flush(1);
+    await reporter.check('ticking adds the value to a bound array', async () =>
+        expect.equal(await echo('terms'), '["1","2"]', 'the server property after ticking two') ||
+        expect.equal(await states('terms'), 'true,true,false', 'aria-checked after the round trip'));
+
+    await press('terms', 0);
+    await flush(2);
+    await reporter.check('unticking removes only its own value', async () =>
+        expect.equal(await echo('terms'), '["2"]', 'the server property after unticking the first') ||
+        expect.equal(await states('terms'), 'false,true,false', 'aria-checked after unticking'));
+
+    await press('alerts', 0);
+    await page.waitForTimeout(700);
+    await reporter.check('a live switch adds its value to a bound array', async () =>
+        expect.equal(await echo('alerts'), '["mail"]', 'the server property after one switch') ||
+        expect.equal(await states('alerts'), 'true,false', 'aria-checked on the switches'));
+
+    await page.click('[data-testid=seed]');
+    await page.waitForTimeout(700);
+    await reporter.check('checkboxes and switches follow an array the server assigns', async () =>
+        expect.equal(await states('terms'), 'false,true,true', 'checkboxes after the server assigned [2, 3]') ||
+        expect.equal(await states('alerts'), 'false,true', 'switches after the server assigned [sms]'));
+
+    await press('terms', 1);
+    await flush(3);
+    await reporter.check('unticking removes an integer the server put there', async () =>
+        expect.equal(await echo('terms'), '[3]', 'the server property after unticking 2'));
+
+    await visit(page, `${baseUrl}/wire-model`);
+
     // Stepping arithmetic: raw += step drifts, and the drift is written into the property.
     await page.fill('[data-testid=amount] input', '1.1');
     await page.$eval('[data-testid=amount] input', (el) => el.blur());

@@ -5,6 +5,11 @@
 return [
     'props' => [
         [
+            'name' => 'wire:model',
+            'type' => 'string',
+            'description' => 'Bind to a Livewire property. A boolean property holds the state; an array property holds the value of the ticked checkboxes, so give each one its own value.',
+        ],
+        [
             'name' => 'id',
             'type' => 'string',
             'description' => 'Id for the control, so a label can target it with its for attribute.',

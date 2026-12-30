@@ -13,6 +13,8 @@
     // so a morph that re-points or re-mounts the component is followed. $blatModel reads and writes
     // the Livewire property directly; without Livewire it just holds the value locally, so the
     // component still works in plain Blade/Alpine. See the bridge in blatui-core.js.
+    // Bound to an array, it works like a native checkbox: the array holds the values of the switches
+    // that are on, compared as strings since the server may hold integer ids. Issue #72.
     $wireModel = \Illuminate\View\ComponentAttributeBag::hasMacro('wire') ? $attributes->wire('model') : null;
     $hasWire = $wireModel && is_string($wireModel->value()) && $wireModel->value() !== '';
     if ($hasWire) {
@@ -46,11 +48,17 @@
     data-blat-value="{{ json_encode((bool) $checked) }}"
     x-data="{
         _model: $blatModel(),
+        _option: String(@js($value)),
         get checked() {
-            return this._model.value;
+            const model = this._model.value;
+
+            return Array.isArray(model) ? model.map(String).includes(this._option) : !! model;
         },
-        set checked(v) {
-            this._model.value = v;
+        set checked(on) {
+            const model = this._model.value;
+
+            if (! Array.isArray(model)) this._model.value = on;
+            else this._model.value = on ? [...model, this._option] : model.filter((item) => String(item) !== this._option);
         },
     }"
     :data-state="checked ? 'checked' : 'unchecked'"

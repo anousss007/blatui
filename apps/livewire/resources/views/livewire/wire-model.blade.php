@@ -27,6 +27,24 @@
         </div>
         <p class="text-sm">agreed: <span data-testid="echo-agreed">{{ var_export($agreed, true) }}</span></p>
 
+        {{-- Several controls on one array: it holds the values of the ones that are on. #72 --}}
+        <div data-testid="terms" class="flex gap-3">
+            @foreach ([1, 2, 3] as $term)
+                <x-ui.checkbox wire:key="term-{{ $term }}" wire:model="terms" :value="$term" aria-label="Term {{ $term }}" />
+            @endforeach
+        </div>
+        <p class="text-sm">terms: <span data-testid="echo-terms">{{ json_encode($terms) }}</span></p>
+
+        <div data-testid="alerts" class="flex gap-3">
+            <x-ui.switch wire:model.live="alerts" value="mail" aria-label="Mail" />
+            <x-ui.switch wire:model.live="alerts" value="sms" aria-label="SMS" />
+        </div>
+        <p class="text-sm">alerts: <span data-testid="echo-alerts">{{ json_encode($alerts) }}</span></p>
+
+        <div data-testid="maybe">
+            <x-ui.checkbox wire:model="maybe" aria-label="Maybe" />
+        </div>
+
         <div data-testid="tags">
             <x-ui.tags-input wire:model="tags" />
         </div>

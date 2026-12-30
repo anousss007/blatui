@@ -40,6 +40,12 @@ class WireModel extends Component
 
     public bool $agreed = false;       // checkbox
 
+    public array $terms = [];          // checkboxes sharing one array
+
+    public array $alerts = [];         // switches sharing one array
+
+    public ?bool $maybe = null;        // checkbox, starting out null
+
     public array $tags = [];           // tags-input
 
     public string $plan = '';          // select
@@ -65,6 +71,8 @@ class WireModel extends Component
     {
         $this->amount = 12.5;
         $this->agreed = true;
+        $this->terms = [2, 3];   // integers, as database ids give
+        $this->alerts = ['sms'];
         $this->tags = ['alpha', 'beta'];
         $this->plan = 'Pro';
         $this->stay = ['from' => '2026-03-12', 'to' => '2026-03-16'];

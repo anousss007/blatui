@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A checkbox or switch bound to an array replaced it with `true` or `false`.** With
+  `wire:model="terms"` on an array property, `<x-ui.checkbox value="1">` never showed as ticked, and
+  a click overwrote the whole array. It now works like a native checkbox: ticking adds its `value`,
+  unticking removes it, and it shows as ticked when the array holds its value (integers included).
+  `<x-ui.switch>` had the same problem and the same fix (#72).
+- A checkbox bound to a property that is `null` shows as unticked instead of throwing.
+
 ## [1.39.4] - 2026-12-06
 
 ### Fixed
