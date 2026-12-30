@@ -177,6 +177,16 @@ class ComponentRenderTest extends TestCase
         $this->assertStringContainsString('&quot;image&quot;:false', $html);
     }
 
+    public function test_file_upload_puts_capture_on_the_input_only(): void
+    {
+        $html = $this->render('<x-ui.file-upload accept="image/*" capture="environment" />');
+        $this->assertMatchesRegularExpression('/<input\b[^>]*\scapture="environment"/', $html);
+        $this->assertSame(1, substr_count($html, 'capture="'), 'capture must not land on the root as well');
+
+        $this->assertMatchesRegularExpression('/<input\b[^>]*\scapture\s/', $this->render('<x-ui.file-upload capture />'));
+        $this->assertDoesNotMatchRegularExpression('/<input\b[^>]*\scapture\b/', $this->render('<x-ui.file-upload />'));
+    }
+
     public function test_file_upload_without_value_carries_no_seed(): void
     {
         $html = $this->render('<x-ui.file-upload />');

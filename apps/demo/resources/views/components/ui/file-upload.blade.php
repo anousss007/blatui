@@ -2,6 +2,7 @@
     'name' => null,
     'multiple' => false,
     'accept' => null,
+    'capture' => null,   // environment | user — opens the camera on mobile
     'maxSizeLabel' => null,
     'value' => null,
     'id' => null,
@@ -343,6 +344,11 @@
         @endif
         @if ($accept)
         accept="{{ $accept }}"
+        @endif
+        @if ($capture === true)
+        capture
+        @elseif ($capture)
+        capture="{{ $capture }}"
         @endif
         @if ($multiple)
         multiple

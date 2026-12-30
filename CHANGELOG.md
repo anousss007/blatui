@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`<x-ui.file-upload>` can open the camera on mobile.** The new `capture` prop (`environment` for
+  the back camera, `user` for the front one) sets the native `capture` attribute on the file input.
+  It used to land on the root `<div>`, where it did nothing (#74).
+
 ## [1.39.5] - 2026-12-30
 
 ### Fixed

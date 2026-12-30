@@ -21,6 +21,12 @@ return [
             'description' => 'The native accept filter (e.g. "image/*,.pdf"). Also shown in the dropzone hint line.',
         ],
         [
+            'name' => 'capture',
+            'type' => 'string',
+            'options' => ['environment', 'user'],
+            'description' => 'Since 1.40. The native capture attribute: on mobile, browsers that support it open the camera directly instead of the file picker, the back one with "environment" and the front one with "user". Needs an accept such as "image/*" or "video/*"; desktop browsers ignore it.',
+        ],
+        [
             'name' => 'wire:model',
             'type' => 'string',
             'description' => 'Bind to a Livewire property (with the WithFileUploads trait). Livewire uploads the selection — picked or dropped — and the per-file bar reports its real progress, turning into an error message if the upload fails. Without it nothing is uploading, so no bar is drawn and the files ride along with the surrounding form.',
