@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.39.5] - 2026-12-30
+
 ### Fixed
 - **A checkbox or switch bound to an array replaced it with `true` or `false`.** With
   `wire:model="terms"` on an array property, `<x-ui.checkbox value="1">` never showed as ticked, and
@@ -1774,7 +1776,8 @@ WCAG AA color contrast.
   and the Alpine + chart + calendar engine (JS).
 - Laravel auto-discovery of the service provider.
 
-[Unreleased]: https://github.com/anousss007/blatui/compare/v1.39.4...HEAD
+[Unreleased]: https://github.com/anousss007/blatui/compare/v1.39.5...HEAD
+[1.39.5]: https://github.com/anousss007/blatui/compare/v1.39.4...v1.39.5
 [1.39.4]: https://github.com/anousss007/blatui/compare/v1.39.3...v1.39.4
 [1.39.3]: https://github.com/anousss007/blatui/compare/v1.39.2...v1.39.3
 [1.39.2]: https://github.com/anousss007/blatui/compare/v1.39.1...v1.39.2
