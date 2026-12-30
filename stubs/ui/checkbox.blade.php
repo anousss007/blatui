@@ -12,6 +12,8 @@
     // Livewire bridge — a native checkbox binds wire:model on the real <input>; the custom (Alpine)
     // one binds its `checked` state through $blatModel instead (see blatui-core.js), with the
     // property path travelling as a data attribute so a morph can re-point it. No-op without Livewire.
+    // Bound to an array, it works like a native checkbox: the array holds the values of the ticked
+    // ones, compared as strings since the server may hold integer ids. Issue #72.
     $wireModel = \Illuminate\View\ComponentAttributeBag::hasMacro('wire') ? $attributes->wire('model') : null;
     $hasWire = $wireModel && is_string($wireModel->value()) && $wireModel->value() !== '';
     if (! $native && $hasWire) {
@@ -42,7 +44,22 @@
         role="checkbox"
         @if ($id) id="{{ $id }}" @endif
         data-blat-value="{{ json_encode((bool) $checked) }}"
-        x-data="{ _model: $blatModel(), get checked() { return this._model.value; }, set checked(v) { this._model.value = v; }, indeterminate: @js((bool) $indeterminate) }"
+        x-data="{
+            _model: $blatModel(),
+            _option: String(@js($value)),
+            get checked() {
+                const model = this._model.value;
+
+                return Array.isArray(model) ? model.map(String).includes(this._option) : !! model;
+            },
+            set checked(on) {
+                const model = this._model.value;
+
+                if (! Array.isArray(model)) this._model.value = on;
+                else this._model.value = on ? [...model, this._option] : model.filter((item) => String(item) !== this._option);
+            },
+            indeterminate: @js((bool) $indeterminate),
+        }"
         :data-state="indeterminate ? 'indeterminate' : checked ? 'checked' : 'unchecked'"
         :aria-checked="indeterminate ? 'mixed' : checked.toString()"
         @click="indeterminate ? ((indeterminate = false), (checked = true)) : (checked = ! checked)"

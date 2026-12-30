@@ -5,6 +5,11 @@
 return [
     'props' => [
         [
+            'name' => 'wire:model',
+            'type' => 'string',
+            'description' => 'Bind to a Livewire property. A boolean property holds the state; an array property holds the value of the switches that are on, so give each one its own value.',
+        ],
+        [
             'name' => 'name',
             'type' => 'string',
             'description' => 'Form field name. When set and the switch is on, a hidden input submits the value; when off, nothing is submitted.',
