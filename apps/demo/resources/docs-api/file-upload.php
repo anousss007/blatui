@@ -29,7 +29,7 @@ return [
         [
             'name' => 'wire:model',
             'type' => 'string',
-            'description' => 'Bind to a Livewire property (with the WithFileUploads trait). Livewire uploads the selection — picked or dropped — and the per-file bar reports its real progress, turning into an error message if the upload fails. Without it nothing is uploading, so no bar is drawn and the files ride along with the surrounding form.',
+            'description' => 'Bind to a Livewire property (with the WithFileUploads trait). Livewire uploads the selection — picked or dropped — and the per-file bar reports its real progress, then goes once the file is stored, or turns into an error message if the upload fails. Without it nothing is uploading, so no bar is drawn and the files ride along with the surrounding form.',
         ],
         [
             'name' => 'maxSizeLabel',

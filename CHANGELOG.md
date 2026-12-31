@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The progress bar of `<x-ui.file-upload>` stayed at 100% after the upload.** It now shows only
+  while the file is uploading, and leaves the row once it is stored (#78).
+
 ## [1.41.0] - 2026-12-31
 
 ### Added
