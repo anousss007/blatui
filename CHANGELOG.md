@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-31
+
 ### Added
 - **Attachments of `<x-ui.file-upload>` can be looked at.** Clicking a thumbnail opens the image full
   screen, new or already saved, with previous / next when there are several. Inside a dialog, Escape
@@ -1793,7 +1795,8 @@ WCAG AA color contrast.
   and the Alpine + chart + calendar engine (JS).
 - Laravel auto-discovery of the service provider.
 
-[Unreleased]: https://github.com/anousss007/blatui/compare/v1.40.0...HEAD
+[Unreleased]: https://github.com/anousss007/blatui/compare/v1.41.0...HEAD
+[1.41.0]: https://github.com/anousss007/blatui/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/anousss007/blatui/compare/v1.39.5...v1.40.0
 [1.39.5]: https://github.com/anousss007/blatui/compare/v1.39.4...v1.39.5
 [1.39.4]: https://github.com/anousss007/blatui/compare/v1.39.3...v1.39.4
