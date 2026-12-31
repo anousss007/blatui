@@ -288,6 +288,22 @@ const CHECKS = {
             return expect.equal(JSON.stringify(result['category-root']), '{"focused":true,"role":"combobox","labelled":"Category"}', 'button trigger') ||
                 expect.equal(JSON.stringify(result.framework), '{"focused":true,"role":"combobox","labelled":"Framework"}', 'input trigger');
         });
+
+        // The focus reaches the panel a tick after it opens. An Escape in between lands on the
+        // trigger, which ignored it: the list stayed open.
+        await reporter.check(`combobox: Escape closes a list that has only just opened ${at}`, async () => {
+            const state = await page.evaluate(async () => {
+                const trigger = document.getElementById('category-root');
+                trigger.focus();
+                trigger.click();
+                trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+                await new Promise((r) => setTimeout(r, 500));
+
+                return { open: trigger.getAttribute('aria-expanded'), focused: document.activeElement === trigger };
+            });
+
+            return expect.equal(JSON.stringify(state), '{"open":"false","focused":true}', 'the trigger after click then Escape');
+        });
     },
 
     async 'infinite-scroll'(page, { reporter, at }) {
@@ -444,6 +460,45 @@ const CHECKS = {
     // is what an edit form leans on. Removing one has to take the row off AND say so — the file
     // is already saved, so the component cannot withdraw it the way it withdraws an upload. #29
     async 'file-upload'(page, { reporter, at }) {
+        // Clicking a thumbnail shows the image large; the field had no way to look at a file. #76
+        const preview = () => page.evaluate(() => {
+            const box = [...document.querySelectorAll('[data-slot="file-upload-preview"]')].find((e) => getComputedStyle(e).display !== 'none');
+            const img = box?.querySelector('img');
+            const r = img?.getBoundingClientRect();
+
+            return box ? { alt: img.alt, inside: r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, focus: box.contains(document.activeElement) } : null;
+        });
+        await reporter.check(`file-upload: a thumbnail opens the image, and the arrows step through ${at}`, async () => {
+            const field = page.locator('[data-slot="file-upload"]', { has: page.locator('input[name="photos[]"]') });
+            const svg = (w) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1500"><rect width="100%" height="100%" fill="teal"/></svg>`);
+            await field.locator('input[type=file]').setInputFiles([
+                { name: 'one.svg', mimeType: 'image/svg+xml', buffer: svg(2000) },
+                { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+                { name: 'page.html', mimeType: 'text/html', buffer: Buffer.from('<p>x</p>') },
+                { name: 'two.svg', mimeType: 'image/svg+xml', buffer: svg(900) },
+            ]);
+            const thumbs = field.locator('[data-slot="file-upload-view"]');
+            const links = await field.locator('[data-slot="file-upload-open"]').allTextContents();
+            await thumbs.first().click();
+            await page.waitForTimeout(400);
+            const opened = await preview();
+            await page.keyboard.press('ArrowRight');
+            await page.waitForTimeout(150);
+            const stepped = await preview();
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(500);
+            const closed = await preview();
+            const returned = await thumbs.first().evaluate((el) => el === document.activeElement);
+
+            return expect.equal(await thumbs.count(), 2, 'thumbnails that open') ||
+                expect.equal(links.join(), 'notes.pdf', 'files that open in a tab: a PDF, never an HTML file') ||
+                expect.equal(JSON.stringify(opened), '{"alt":"one.svg","inside":true,"focus":true}', 'the preview after a click') ||
+                expect.equal(stepped?.alt, 'two.svg', 'the image after the right arrow') ||
+                expect.equal(closed, null, 'the preview after Escape') ||
+                expect.truthy(returned, 'the focus did not go back to the thumbnail') ||
+                expect.empty(page.blatErrors, 'console errors');
+        });
+
         await reporter.check(`file-upload: a preloaded file is a row you can remove ${at}`, async () => {
             const rows = page.locator('[data-slot="file-upload-item"][data-existing]');
             await rows.first().scrollIntoViewIfNeeded();
@@ -452,7 +507,7 @@ const CHECKS = {
             const heard = await page.evaluate(() => new Promise((resolve) => {
                 document.addEventListener('file-remove', (e) => resolve(e.detail?.name ?? null), { once: true });
                 setTimeout(() => resolve(false), 2000);
-                document.querySelector('[data-slot="file-upload-item"][data-existing] button').click();
+                document.querySelector('[data-slot="file-upload-item"][data-existing] button[aria-label^="Remove"]').click();
             }));
             await page.waitForTimeout(200);
 

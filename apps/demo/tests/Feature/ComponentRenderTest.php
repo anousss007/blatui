@@ -181,7 +181,7 @@ class ComponentRenderTest extends TestCase
     {
         $html = $this->render('<x-ui.file-upload accept="image/*" capture="environment" />');
         $this->assertMatchesRegularExpression('/<input\b[^>]*\scapture="environment"/', $html);
-        $this->assertSame(1, substr_count($html, 'capture="'), 'capture must not land on the root as well');
+        $this->assertSame(1, substr_count($html, 'capture="environment"'), 'capture must not land on the root as well');
 
         $this->assertMatchesRegularExpression('/<input\b[^>]*\scapture\s/', $this->render('<x-ui.file-upload capture />'));
         $this->assertDoesNotMatchRegularExpression('/<input\b[^>]*\scapture\b/', $this->render('<x-ui.file-upload />'));

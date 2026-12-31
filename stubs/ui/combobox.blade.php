@@ -250,6 +250,14 @@
             @keydown.up.prevent.stop="openList()"
             @keydown.enter.prevent.stop="openList()"
             @keydown.space.prevent.stop="openList()"
+            {{-- Focus reaches the panel a tick after it opens; an Escape in between lands here. --}}
+            @keydown.escape="
+                if (open) {
+                    $event.preventDefault();
+                    $event.stopPropagation();
+                    close();
+                }
+            "
             role="combobox"
             aria-haspopup="listbox"
             @unless ($id) aria-label="{{ $placeholder }}" @endunless
