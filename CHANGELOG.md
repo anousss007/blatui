@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.41.1] - 2026-12-31
+
 ### Fixed
 - **The progress bar of `<x-ui.file-upload>` stayed at 100% after the upload.** It now shows only
   while the file is uploading, and leaves the row once it is stored (#78).
@@ -1799,7 +1801,8 @@ WCAG AA color contrast.
   and the Alpine + chart + calendar engine (JS).
 - Laravel auto-discovery of the service provider.
 
-[Unreleased]: https://github.com/anousss007/blatui/compare/v1.41.0...HEAD
+[Unreleased]: https://github.com/anousss007/blatui/compare/v1.41.1...HEAD
+[1.41.1]: https://github.com/anousss007/blatui/compare/v1.41.0...v1.41.1
 [1.41.0]: https://github.com/anousss007/blatui/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/anousss007/blatui/compare/v1.39.5...v1.40.0
 [1.39.5]: https://github.com/anousss007/blatui/compare/v1.39.4...v1.39.5
