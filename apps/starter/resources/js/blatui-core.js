@@ -2864,7 +2864,11 @@ const blatListbox = (config = {}) => {
             this.open = true;
             if (this.trigger === 'button') {
                 this.query = '';
-                this.$nextTick(() => { this.ensureActive(); (this.$refs.search || this.$refs.list)?.focus(); });
+                this.$nextTick(() => {
+                    if (! this.open) return; // closed again before the focus could move
+                    this.ensureActive();
+                    (this.$refs.search || this.$refs.list)?.focus();
+                });
             } else {
                 this.filtering = false;
                 this.$nextTick(() => this.ensureActive());

@@ -633,7 +633,7 @@ export async function run({ browser, reporter }) {
         ));
 
     await reporter.check('removing a preloaded file announces it rather than withdrawing it', async () => {
-        await page.click('[data-testid=upload-existing] [data-slot="file-upload-item"] button');
+        await page.click('[data-testid=upload-existing] [data-slot="file-upload-item"] button[aria-label^="Remove"]');
         await page.waitForTimeout(250);
 
         return expect.equal(
@@ -830,6 +830,28 @@ export async function run({ browser, reporter }) {
     await openFor('a');
     await reporter.check('a record\'s file is on screen the first time the dialog opens', async () =>
         expect.equal(await shownLogo(), 'logo-a.svg', 'the row after opening for A'));
+
+    // Issue #76: the preview opens over the dialog, and Escape is its own. The dialog listens for
+    // the key on window as well, so without care one press closed both and took the form along.
+    const layers = () => page.evaluate(() => {
+        const shown = (sel) => [...document.querySelectorAll(sel)].some((e) => e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden');
+        const box = document.querySelector('[data-slot="file-upload-preview"]');
+        const top = document.elementFromPoint(innerWidth / 2, 20);
+
+        return { preview: shown('[data-slot="file-upload-preview"]'), dialog: shown('[data-slot="dialog-content"]'), onTop: !! box?.contains(top), focus: !! box?.contains(document.activeElement), hidden: box?.getAttribute('aria-hidden') ?? null };
+    });
+    await page.click('[data-testid=logo] [data-slot="file-upload-view"]');
+    await page.waitForTimeout(500);
+    const overDialog = await layers();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const afterEscape = await layers();
+    await reporter.check('a preview opened inside a dialog is on top of it and takes the focus', async () =>
+        expect.equal(JSON.stringify(overDialog), '{"preview":true,"dialog":true,"onTop":true,"focus":true,"hidden":null}', 'the layers after clicking the thumbnail'));
+    await reporter.check('Escape closes the preview and leaves the dialog open', async () =>
+        expect.equal(afterEscape.preview, false, 'the preview after Escape') ||
+        expect.equal(afterEscape.dialog, true, 'the dialog after Escape') ||
+        expect.truthy(await page.evaluate(() => document.activeElement?.dataset.slot === 'file-upload-view'), 'the focus did not go back to the thumbnail'));
 
     // Step 3: the dialog is closed and reopened for a different record. The bound property is
     // null on both sides of that, so only the seed says anything changed.

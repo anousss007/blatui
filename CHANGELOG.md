@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Attachments of `<x-ui.file-upload>` can be looked at.** Clicking a thumbnail opens the image full
+  screen, new or already saved, with previous / next when there are several. Inside a dialog, Escape
+  closes the preview and keeps the form open. The name of a PDF, or of any other saved file, is now a
+  link that opens it in a new tab (#76).
+
+### Fixed
+- **Escape right after opening a `combobox` left its list open.** The focus reaches the list a moment
+  after it opens, and an Escape in between landed on the trigger, which ignored it.
+
 ## [1.40.0] - 2026-12-30
 
 ### Added

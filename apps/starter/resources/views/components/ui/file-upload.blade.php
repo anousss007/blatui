@@ -139,10 +139,12 @@
                 size: file.size,
                 type: file.type,
                 image: !!(file.type && file.type.startsWith('image/')),
-                url: file.type && file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+                // Images and PDFs only: those are what the browser can show. A blob URL runs in
+                // the page's own origin, so an HTML file must never get one to open.
+                url: /^(image\/|application\/pdf$)/.test(file.type) ? URL.createObjectURL(file) : null,
                 // Only a URL this component minted may be revoked; an existing file's URL
                 // belongs to the page and has to outlive the row.
-                blob: !!(file.type && file.type.startsWith('image/')),
+                blob: /^(image\/|application\/pdf$)/.test(file.type),
                 progress: 0,
                 // Nothing is in flight when there is no upload target — the file is simply
                 // selected, and will travel with the surrounding <form>.
@@ -155,6 +157,24 @@
             // way the native input it wraps does.
             if (this.multiple) this.files.push(...batch);
             else { this.clearAll(); this.files = batch; }
+        },
+
+        // ---- looking at an attached image ----
+        // Remembered by row id, not by index: a row can leave while its preview is open (the
+        // server cleared the property), and the preview has to close rather than jump to another.
+        viewing: false,
+        viewId: null,
+        get images() { return this.files.filter((f) => f.image && f.url); },
+        get viewed() { return this.images.find((f) => f.id === this.viewId) ?? null; },
+        get previewing() { return this.viewing && this.viewed !== null; },
+        view(id) {
+            this.viewId = id;
+            this.viewing = true;
+        },
+        viewStep(dir) {
+            const list = this.images;
+            const at = list.findIndex((f) => f.id === this.viewId);
+            if (at !== -1) this.viewId = list[(at + dir + list.length) % list.length].id;
         },
 
         // ---- real upload state, straight from Livewire ----
@@ -399,7 +419,16 @@
             >
                 {{-- Thumbnail for images, generic icon otherwise. --}}
                 <template x-if="file.url && file.image">
-                    <img :src="file.url" :alt="file.name" class="size-10 shrink-0 rounded-md object-cover" />
+                    <button
+                        type="button"
+                        data-slot="file-upload-view"
+                        @click="view(file.id)"
+                        aria-haspopup="dialog"
+                        :aria-label="@js(__('View image: :alt')).replace(':alt', () => file.name)"
+                        class="focus-visible:ring-ring/50 size-10 shrink-0 cursor-zoom-in rounded-md outline-none focus-visible:ring-[3px]"
+                    >
+                        <img :src="file.url" :alt="file.name" class="size-10 rounded-md object-cover" />
+                    </button>
                 </template>
                 <template x-if="! (file.url && file.image)">
                     <span class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md">
@@ -409,7 +438,21 @@
 
                 <div class="flex min-w-0 flex-1 flex-col gap-1">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-foreground truncate text-sm font-medium" x-text="file.name"></span>
+                        {{-- What is not an image opens in a tab of its own, where the browser shows
+                             it (a PDF) or downloads it (a spreadsheet). --}}
+                        <template x-if="file.url && ! file.image">
+                            <a
+                                data-slot="file-upload-open"
+                                :href="file.url"
+                                target="_blank"
+                                rel="noopener"
+                                class="text-foreground focus-visible:ring-ring/50 truncate rounded-sm text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+                                x-text="file.name"
+                            ></a>
+                        </template>
+                        <template x-if="! file.url || file.image">
+                            <span class="text-foreground truncate text-sm font-medium" x-text="file.name"></span>
+                        </template>
                         {{-- An already-saved file arrives as a URL; its size is only known if
                              the consumer passed one, and "0 B" would be a lie. --}}
                         <span
@@ -451,4 +494,89 @@
             </li>
         </template>
     </ul>
+
+    {{-- The preview: the gallery's lightbox, over the rows of this field. Escape is taken in the
+         capture phase, because a surrounding dialog listens for it on window too and would close
+         with it — and the form in it would go. Clicks stop here for the same reason: a popover
+         around the field would take them for clicks outside itself. --}}
+    <template x-teleport="body" wire:ignore>
+        <div
+            x-blat-dialog-layer
+            x-show="previewing"
+            x-cloak
+            data-slot="file-upload-preview"
+            class="fixed inset-0 z-50"
+            @click.stop
+            @keydown.escape.window.capture="
+                if (previewing) {
+                    $event.preventDefault();
+                    $event.stopPropagation();
+                    viewing = false;
+                }
+            "
+            @keydown.arrow-right.window="previewing && viewStep(1)"
+            @keydown.arrow-left.window="previewing && viewStep(-1)"
+        >
+            <div
+                x-show="previewing"
+                x-trap.noscroll.inert="previewing"
+                role="dialog"
+                aria-modal="true"
+                aria-label="{{ __('Image preview') }}"
+                tabindex="-1"
+                x-transition.opacity
+                class="fixed inset-0 flex flex-col bg-black/90 outline-none"
+            >
+                <div class="flex items-center justify-between gap-4 p-4 text-white">
+                    <p class="min-w-0 truncate text-sm" aria-live="polite">
+                        <span x-text="viewed?.name"></span>
+                        <span
+                            x-show="images.length > 1"
+                            class="ms-2 tabular-nums opacity-70"
+                            x-text="images.indexOf(viewed) + 1 + ' / ' + images.length"
+                        ></span>
+                    </p>
+                    <button
+                        type="button"
+                        @click="viewing = false"
+                        aria-label="{{ __('Close') }}"
+                        class="shrink-0 rounded-md p-2 opacity-80 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
+                    >
+                        <x-lucide-x class="size-5" aria-hidden="true" />
+                    </button>
+                </div>
+
+                <div
+                    class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6"
+                    @click.self="viewing = false"
+                >
+                    <button
+                        type="button"
+                        x-show="images.length > 1"
+                        @click="viewStep(-1)"
+                        aria-label="{{ __('Previous image') }}"
+                        class="absolute start-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/70"
+                    >
+                        <x-lucide-chevron-left class="blat-rtl-flip size-6" aria-hidden="true" />
+                    </button>
+
+                    <img
+                        :src="viewed?.url"
+                        :alt="viewed?.name"
+                        class="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+                    />
+
+                    <button
+                        type="button"
+                        x-show="images.length > 1"
+                        @click="viewStep(1)"
+                        aria-label="{{ __('Next image') }}"
+                        class="absolute end-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/70"
+                    >
+                        <x-lucide-chevron-right class="blat-rtl-flip size-6" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
 </div>

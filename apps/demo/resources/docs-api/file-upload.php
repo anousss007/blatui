@@ -56,6 +56,10 @@ return [
 
     'methods' => [
         [
+            'name' => 'view(id)',
+            'description' => 'Since 1.41. Open the preview on the image row with this id (the same action as clicking its thumbnail). Previous / next step through the images of the field; Escape closes the preview only, not the dialog the field is in. A PDF, or any other saved file, opens in a new tab from its name instead.',
+        ],
+        [
             'name' => 'open()',
             'description' => 'Open the native file picker (the same action as clicking the dropzone).',
         ],
