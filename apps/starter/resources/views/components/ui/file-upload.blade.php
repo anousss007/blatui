@@ -462,8 +462,8 @@
                         ></span>
                     </div>
                     {{-- Per-file progress — the width is Livewire's own upload progress, so the bar
-                         only exists when there is an upload for it to report. --}}
-                    <template x-if="uploads && ! file.existing && file.status !== 'error'">
+                         only exists while there is an upload for it to report, and goes once it is done. --}}
+                    <template x-if="uploads && file.status === 'uploading'">
                         <div
                             class="bg-muted h-1.5 w-full overflow-hidden rounded-full"
                             role="progressbar"

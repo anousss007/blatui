@@ -578,6 +578,12 @@ export async function run({ browser, reporter }) {
     //
     // The property below resolving is what makes this worth asserting: the upload itself always
     // worked. Only the browser was left saying otherwise, permanently.
+    // Issue #78 as well: the bar is there while the upload runs, and gone once it is done.
+    await page.evaluate(() => {
+        const root = document.querySelector('[data-testid=upload]');
+        window.__sawBar = false;
+        new MutationObserver(() => { window.__sawBar ||= !! root.querySelector('[role=progressbar]'); }).observe(root, { childList: true, subtree: true });
+    });
     await reporter.check('an upload with no id of its own reaches ready', async () => {
         await page.setInputFiles('[data-testid=upload] input[type=file]', {
             name: 'note.txt',
@@ -596,6 +602,12 @@ export async function run({ browser, reporter }) {
         }
 
         return expect.truthy(await prop('upload'), 'the temporary upload on the server');
+    });
+    await reporter.check('the progress bar shows during the upload and goes once it is done', async () => {
+        await page.waitForTimeout(200);
+
+        return expect.truthy(await page.evaluate(() => window.__sawBar), 'no bar was drawn while the file was uploading') ||
+            expect.equal(await page.locator('[data-testid=upload] [role=progressbar]').count(), 0, 'bars left after the upload');
     });
 
     // The other half of the same fix: an id the consumer passes is theirs, and stays on the input.
