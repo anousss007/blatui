@@ -8,7 +8,11 @@ use BlatUI\Console\Commands\InitCommand;
 use BlatUI\Console\Commands\ListCommand;
 use BlatUI\Console\Commands\McpCommand;
 use BlatUI\Console\Commands\UpdateCommand;
+use Illuminate\Cache\CacheManager;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
+use TailwindMerge\Contracts\TailwindMergeContract;
+use TailwindMerge\TailwindMerge;
 
 class BlatuiServiceProvider extends ServiceProvider
 {
@@ -21,6 +25,8 @@ class BlatuiServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->memoizeTailwindMerge();
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 InitCommand::class,
@@ -49,5 +55,29 @@ class BlatuiServiceProvider extends ServiceProvider
                 dirname(__DIR__).'/stubs/foundations/blatui-charts.js' => resource_path('js/blatui-charts.js'),
             ], 'blatui-charts');
         }
+    }
+
+    /**
+     * Wrap TailwindMerge's cache store with Laravel's per-request memoized
+     * driver (Laravel 12+) so repeated twMerge() calls across BlatUI
+     * components avoid redundant remote cache round-trips (has + get per call).
+     */
+    protected function memoizeTailwindMerge(): void
+    {
+        if (
+            ! interface_exists(TailwindMergeContract::class)
+            || ! class_exists(TailwindMerge::class)
+            || ! method_exists(CacheManager::class, 'memo')
+        ) {
+            return;
+        }
+
+        $this->app->singleton(
+            TailwindMergeContract::class,
+            static fn (): TailwindMerge => TailwindMerge::factory()
+                ->withConfiguration(config('tailwind-merge', []))
+                ->withCache(Cache::memo())
+                ->make(),
+        );
     }
 }
